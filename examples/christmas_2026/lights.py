@@ -41,7 +41,7 @@ LIGHTS = [
         "animation": FLICKER,
     },
     {
-        "pin": config.BOTTOM_CENTRE_LED_PIN,
+        "pin": config.OTTOM_CENTRE_LED_PIN,
         "animation": FLICKER,
     },
     {
