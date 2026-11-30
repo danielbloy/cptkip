@@ -1,7 +1,6 @@
-from adafruit_led_animation.animation.blink import Blink
-
 import cptkip.config.configuration as config
 import cptkip.task.periodic_task as periodic_task
+from christmas_2026.lights import LIGHTS, FLICKER, BLINK
 from cptkip.animation.flicker import Flicker
 from cptkip.device.melody import decode_melody, Melody, MelodySequence
 from cptkip.pin.output_pin import OutputPin
@@ -39,64 +38,10 @@ def multi_click_handler() -> None:
 
 button = create_button(click=single_click_handler, multi_click=multi_click_handler)
 
+
 ################################################################################
 # L E D S
 ################################################################################
-FLICKER = "Flicker"
-BLINK = "BLink"
-
-# TODO: Change to be flicker or blink, hard code to a maximum of 5 flicker.
-# TODO: Make flicker settings configurable - fast or slow
-# TODO: Make blink settings configurable - fast or slow
-
-leds = [
-    {
-        "pin": config.TOP_LEFT_LED_PIN,
-        "pwm": True,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.TOP_CENTRE_LED_PIN,
-        "pwm": True,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.TOP_RIGHT_LED_PIN,
-        "pwm": True,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.MIDDLE_LEFT_LED_PIN,
-        "pwm": False,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.MIDDLE_CENTRE_LED_PIN,
-        "pwm": False,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.MIDDLE_RIGHT_LED_PIN,
-        "pwm": True,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.BOTTOM_LEFT_LED_PIN,
-        "pwm": False,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.BOTTOM_CENTRE_LED_PIN,
-        "pwm": False,
-        "animation": FLICKER,
-    },
-    {
-        "pin": config.BOTTOM_RIGHT_LED_PIN,
-        "pwm": True,
-        "animation": FLICKER,
-    },
-]
-
 
 def create_blink(led, frequency):
     def operation() -> None:
@@ -107,21 +52,29 @@ def create_blink(led, frequency):
 
 animations = []
 tasks = []
-for data in leds:
-    pwm = data.get("pwm", False)
-    pin = data["pin"]
+max_pwm_pins = 5
+for data in LIGHTS:
 
+    enabled = data.get("enabled", False)
+    animation = data.get("animation", BLINK)
+    pwm = animation == FLICKER
+    pin = data["pin"]
     led = create_led(pin) if pwm else OutputPin(pin, invert=config.LED_INVERT)
     data["led"] = led
 
+    if not enabled:
+        led.off()
+        continue
+
     animation = data.get("animation", BLINK)
-    if pwm and data["animation"] == FLICKER:
-        animations.append(Flicker(led, speed=0.5, color=255, base=100, flame=155))
+    if data["animation"] == FLICKER:
+        speed = data.get("speed", 0.5)
+        base = data.get("base", 100)
+        flame = data.get("flame", 155)
+        animations.append(Flicker(led, speed=speed, color=255, base=base, flame=flame))
 
-    if pwm and data["animation"] == BLINK:
-        animations.append(Blink(led, speed=0.5, color=255))
-
-    if not pwm:
+    elif data["animation"] == BLINK:
+        animation = data.get("frequency", 8)
         tasks.append(create_blink(led, 8))
 
 
@@ -143,6 +96,6 @@ songs.pause()
 for animation in animations:
     stop_animation(animation)
 
-for data in leds:
+for data in LIGHTS:
     led = data["led"]
     led.off()
