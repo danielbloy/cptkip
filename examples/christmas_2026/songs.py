@@ -1,4 +1,4 @@
-from cptkip.config.configuration import JINGLE_BELLS, RUDOLPH, SANTA_GOT_STUCK, MERRY_CHRISTMAS
+import cptkip.config.configuration as config
 
 SONGS = [
     {
@@ -8,22 +8,22 @@ SONGS = [
         "tempo": 960,
     },
     {
-        "melody": JINGLE_BELLS,
+        "melody": config.JINGLE_BELLS,
         "enabled": True,
         "tempo": 480,
     },
     {
-        "melody": RUDOLPH,
+        "melody": config.RUDOLPH,
         "enabled": True,
         "tempo": 480,
     },
     {
-        "melody": SANTA_GOT_STUCK,
+        "melody": config.SANTA_GOT_STUCK,
         "enabled": True,
         "tempo": 480,
     },
     {
-        "melody": MERRY_CHRISTMAS,
+        "melody": config.MERRY_CHRISTMAS,
         "enabled": True,
         "tempo": 480,
     },
