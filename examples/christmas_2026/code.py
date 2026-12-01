@@ -26,7 +26,7 @@ for song in SONGS:
     tempo = song.get("tempo", 480)
 
     # Support melodies being specified as single strings
-    if melody.len() == 1:
+    if type(melody) is str:
         melody = melody.split()
 
     songs.append(Melody(buzzer, decode_melody(melody), tempo))
@@ -104,7 +104,7 @@ def func():
         animation.animate()
 
 
-run_for(3, func)
+run_for(config.RUNTIME, func)
 
 songs.pause()
 

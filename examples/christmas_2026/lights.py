@@ -7,12 +7,12 @@ LIGHTS = [
     {
         "pin": config.TOP_LEFT_LED_PIN,
         "enabled": True,
-        "animation": FLICKER,
+        "animation": BLINK,
     },
     {
         "pin": config.TOP_CENTRE_LED_PIN,
         "enabled": True,
-        "animation": FLICKER,
+        "animation": BLINK,
     },
     {
         "pin": config.TOP_RIGHT_LED_PIN,
@@ -23,7 +23,7 @@ LIGHTS = [
     {
         "pin": config.MIDDLE_LEFT_LED_PIN,
         "enabled": True,
-        "animation": FLICKER,
+        "animation": BLINK,
     },
     {
         "pin": config.MIDDLE_CENTRE_LED_PIN,
@@ -41,7 +41,7 @@ LIGHTS = [
         "animation": FLICKER,
     },
     {
-        "pin": config.OTTOM_CENTRE_LED_PIN,
+        "pin": config.BOTTOM_CENTRE_LED_PIN,
         "animation": FLICKER,
     },
     {

@@ -5,7 +5,7 @@ SONGS = [
         "melody": '''C4:1 D:1 E:1 F:1 G:1 A:1 B:1 C5:1
                      B4:1 A:1 G:1 F:1 E:1 D:1 C:1''',
         "enabled": True,
-        "tempo": 960,
+        "tempo": 240,
     },
     {
         "melody": config.JINGLE_BELLS,

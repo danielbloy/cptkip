@@ -1,3 +1,7 @@
+import cptkip.core.environment as environment
+
+RUNTIME = 999999
+
 ################################################################################
 # L E D
 ################################################################################
@@ -30,6 +34,25 @@ MIDDLE_RIGHT_LED_PIN = None
 BOTTOM_LEFT_LED_PIN = None
 BOTTOM_CENTRE_LED_PIN = None
 BOTTOM_RIGHT_LED_PIN = None
+
+if environment.are_pins_available():
+    import board
+
+    LED_PIN = board.LED
+    BUTTON_PIN = board.BUTTON
+    BUZZER_PIN = board.IO4
+
+    TOP_LEFT_LED_PIN = board.IO5
+    TOP_CENTRE_LED_PIN = board.IO8
+    TOP_RIGHT_LED_PIN = board.RX
+
+    MIDDLE_LEFT_LED_PIN = board.IO6
+    MIDDLE_CENTRE_LED_PIN = board.TX
+    MIDDLE_RIGHT_LED_PIN = board.IO10
+
+    BOTTOM_LEFT_LED_PIN = board.IO2
+    BOTTOM_CENTRE_LED_PIN = board.IO0
+    BOTTOM_RIGHT_LED_PIN = board.IO1
 
 ################################################################################
 # L E D S
