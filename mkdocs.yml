@@ -1,3 +1,6 @@
+# The documentation site. Zensical builds it from this file:
+#   zensical build --strict --clean
+# See docs/development/docs.md.
 site_name: cptkip
 site_url: https://danielbloy.github.io/cptkip/
 site_description: Circuit Python Toolkit for Interactive Projects

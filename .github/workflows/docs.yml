@@ -1,9 +1,9 @@
-# Builds the documentation site with MkDocs, and publishes it to GitHub Pages.
+# Builds the documentation site with Zensical, and publishes it to GitHub Pages.
 #
 # Every pull request and push builds the site with --strict, so a broken link
-# or a missing example fails the build. Only a push to main, or a run started
-# by hand, publishes it. GitHub Pages must be set to deploy from GitHub
-# Actions (Settings -> Pages -> Source).
+# or a missing example fails the build. Every push to main, or a run started
+# by hand on main, also publishes it. GitHub Pages must be set to deploy from
+# GitHub Actions (Settings -> Pages -> Source).
 name: docs
 
 on:
@@ -34,11 +34,22 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-docs.txt
 
-      - name: Install MkDocs
+      # Zensical keeps a build cache in .cache. A new key each week stops
+      # it growing for ever.
+      - run: echo "cache_id=$(date --utc '+%V')" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        with:
+          key: zensical-${{ env.cache_id }}
+          path: .cache
+          restore-keys: |
+            zensical-
+
+      - name: Install Zensical
         run: pip install -r requirements-docs.txt
 
       - name: Build the site
-        run: mkdocs build --strict
+        run: zensical build --strict --clean
 
       - name: Upload the site for deployment
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

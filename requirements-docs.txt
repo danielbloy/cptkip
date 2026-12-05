@@ -1,9 +1,10 @@
 # The docs site's build tools, pinned. Install with:
 #   pip install -r requirements-docs.txt
-mkdocs==1.6.1
-mkdocs-material==9.8.2
+# Zensical, from the makers of Material for MkDocs (which reaches end of life
+# on 2027-05-05), builds the site. It reads mkdocs.yml as it is.
+zensical==0.1.2
+# The API reference, generated from the docstrings in cptkip/.
 mkdocstrings==1.0.8
 mkdocstrings-python==2.0.11
-pymdown-extensions==13.1.2
 # Formats the function signatures in the API reference.
 ruff==0.17.6
