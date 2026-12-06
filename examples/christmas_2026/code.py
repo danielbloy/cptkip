@@ -1,3 +1,5 @@
+import sys
+
 import cptkip.config.configuration as config
 import cptkip.task.periodic_task as periodic_task
 from cptkip.animation.flicker import Flicker
@@ -64,7 +66,7 @@ def create_blink(led, frequency):
 
 animations = []
 tasks = []
-max_pwm_pins = 5
+pwm_pins_left = 5
 FLICKER = "flicker"
 BLINK = "blink"
 for light in LIGHTS:
@@ -72,6 +74,11 @@ for light in LIGHTS:
     enabled = light.get("enabled", False)
     animation = light.get("animation", BLINK)
     pwm = not (animation.lower() == BLINK.lower())
+    if pwm:
+        pwm_pins_left -= 1
+        if pwm_pins_left < 0:
+            print("The maximum number of LEDs that can flicker is 5.")
+            sys.exit(1)
 
     pin = light["pin"]
     led = create_led(pin) if pwm else OutputPin(pin, invert=config.LED_INVERT)
@@ -83,14 +90,14 @@ for light in LIGHTS:
 
     animation = light.get("animation", BLINK)
     if light["animation"] == FLICKER:
-        speed = light.get("speed", 0.5)
+        speed = light.get("speed", 0.2)
         base = light.get("base", 100)
         flame = light.get("flame", 155)
         animations.append(Flicker(led, speed=speed, color=255, base=base, flame=flame))
 
     elif light["animation"] == BLINK:
-        animation = light.get("frequency", 8)
-        tasks.append(create_blink(led, 8))
+        frequency = light.get("frequency", 8)
+        tasks.append(create_blink(led, frequency=frequency))
 
 
 def func():

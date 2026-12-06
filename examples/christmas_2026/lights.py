@@ -42,6 +42,7 @@ LIGHTS = [
     },
     {
         "pin": config.BOTTOM_CENTRE_LED_PIN,
+        "enabled": True,
         "animation": FLICKER,
     },
     {
