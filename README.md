@@ -21,6 +21,9 @@ modules such as logging which can be found in the `core` module.
 
 ## Overview
 
+Full documentation, including guides, examples and an API reference, is available at
+<https://danielbloy.github.io/cptkip/>.
+
 For information on how to setup a development environment, see
 [development_environment.md](development_environment.md).
 

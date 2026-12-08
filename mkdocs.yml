@@ -1,0 +1,130 @@
+# The documentation site. Zensical builds it from this file:
+#   zensical build --strict --clean
+# See docs/development/docs.md.
+site_name: cptkip
+site_url: https://danielbloy.github.io/cptkip/
+site_description: Circuit Python Toolkit for Interactive Projects
+site_author: Daniel Bloy
+repo_url: https://github.com/danielbloy/cptkip
+repo_name: danielbloy/cptkip
+edit_uri: edit/main/docs/
+copyright: Copyright 2026 Daniel Bloy. Licensed under CC BY-NC-SA 4.0.
+
+docs_dir: docs
+
+theme:
+  name: material
+  # Use the system font. The default loads Google Fonts, which would send
+  # every visitor's browser to Google.
+  font: false
+  palette:
+    # The site starts in the computer's own light or dark setting, and the
+    # switch changes it.
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - getting-started/index.md
+      - Installing: getting-started/installing.md
+      - Configuration: getting-started/configuration.md
+      - Your first project: getting-started/first-project.md
+  - Guides:
+      - guides/index.md
+      - Core: guides/core.md
+      - Configuration and CPU: guides/config-and-cpu.md
+      - Tasks and runners: guides/tasks.md
+      - Pins: guides/pins.md
+      - Devices: guides/devices.md
+      - Animations: guides/animations.md
+      - Network: guides/network.md
+      - Zero: guides/zero.md
+  - Examples:
+      - examples/index.md
+      - 1 - Core: examples/core.md
+      - 2 - Tasks: examples/tasks.md
+      - 3 - Pins: examples/pins.md
+      - 4 - Devices: examples/devices.md
+      - 5 - Animations: examples/animations.md
+      - 6 - Network: examples/network.md
+  - Validation and performance:
+      - validation/index.md
+      - Performance: validation/performance.md
+      - Supported microcontrollers: validation/microcontrollers.md
+  - API reference:
+      - reference/index.md
+      - cptkip.core: reference/core.md
+      - cptkip.config: reference/config.md
+      - cptkip.cpu: reference/cpu.md
+      - cptkip.pin: reference/pin.md
+      - cptkip.task: reference/task.md
+      - cptkip.device: reference/device.md
+      - cptkip.animation: reference/animation.md
+      - cptkip.network: reference/network.md
+      - cptkip.zero: reference/zero.md
+  - Development:
+      - development/index.md
+      - Packaging and releases: development/packaging.md
+      - Building this site: development/docs.md
+  - Roadmap: roadmap.md
+  - Changelog: changelog.md
+  - Licence: licence.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.keys
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  # The Examples pages include each example straight from examples/, so the
+  # page and the CI-tested script share one copy. changelog.md and
+  # roadmap.md are included the same way.
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true
+
+plugins:
+  - search
+  # API reference built from the docstrings in cptkip/. griffe reads the
+  # source without importing it, so no CircuitPython modules are needed.
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: sphinx
+            show_source: true
+            show_root_heading: true
+            show_root_full_path: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            members_order: source
+            heading_level: 2
+            filters: ["!^_"]
+            merge_init_into_class: true
+            separate_signature: true
+            show_signature_annotations: true

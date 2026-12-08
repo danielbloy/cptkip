@@ -1,0 +1,76 @@
+# Builds the documentation site with Zensical, and publishes it to GitHub Pages.
+#
+# Every pull request and push builds the site with --strict, so a broken link
+# or a missing example fails the build. Every push to main, or a run started
+# by hand on main, also publishes it. GitHub Pages must be set to deploy from
+# GitHub Actions (Settings -> Pages -> Source).
+name: docs
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+
+      # Zensical keeps a build cache in .cache. A new key each week stops
+      # it growing for ever.
+      - run: echo "cache_id=$(date --utc '+%V')" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        with:
+          key: zensical-${{ env.cache_id }}
+          path: .cache
+          restore-keys: |
+            zensical-
+
+      - name: Install Zensical
+        run: pip install -r requirements-docs.txt
+
+      - name: Build the site
+        run: zensical build --strict --clean
+
+      - name: Upload the site for deployment
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
