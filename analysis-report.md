@@ -296,7 +296,7 @@ Status values: **Open**, **PR open**, **Withdrawn**, **Deferred**, **Question** 
 
 - **D19** – PR open – `fix/melody-reset-first-note`
 
-- **D20** – Open – `fix/memory-report-text`
+- **D20** – PR open – `fix/memory-report-text`
 
 - **D21** – PR open – `fix/melody-note-parsing` – new finding N2: TestMelody::test_tempo is intermittently flaky (pre-existing)
 
