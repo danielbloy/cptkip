@@ -19,7 +19,15 @@ led = create_led()
 ```
 
 Every function also takes the pins as optional arguments, to override the
-configuration.
+configuration. Only `None`, the default, means "use the configuration", so
+an explicit `False` or `0` is honoured: `create_button_pin(pullup=False)`
+gives a pull-down button and `create_pixels(count=0)` an empty strand.
+
+!!! note "`pullup=None`"
+    Because `None` means "use the configuration", the zero helpers can't ask
+    for an external pull-up resistor (`pullup=None` on an `InputPin`). Set
+    `BUTTON_PULLUP = None` in your configuration, or make the `InputPin`
+    yourself, for that.
 
 | Module               | Functions                                                                  | Settings used                                       |
 |----------------------|----------------------------------------------------------------------------|-----------------------------------------------------|
@@ -47,6 +55,15 @@ with create_button(click=lambda: print("Click")) as button:
 
 For a program that runs until it is stopped, use the
 [runners and tasks](tasks.md) instead.
+
+`cptkip.zero.led` and `cptkip.zero.pixels` only load
+`adafruit_led_animation` when you call `stop_animation()`, so using them
+without animations doesn't cost the RAM of that library.
+
+`create_button()` takes the same `click`, `multi_click` and `long_click`
+functions as `Button`. For the newer `Button` options, such as
+`long_duration_ms` and `press`/`release`, make the `Button` directly; see
+[Devices](devices.md#button).
 
 Most of the [Devices examples](../examples/devices.md) come in two
 versions, one with `zero` and one without, so you can compare them.

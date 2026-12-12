@@ -22,14 +22,20 @@ mainly catches scripts that raise.
    directory - it is a sibling of it, not part of it) to the root of your device.
 5. Copy across the contents of `CircuitPython/<version>/lib` into the `lib`
    directory on the device for your version of CircuitPython.
-6. For the network scripts, add `WIFI_SSID` and `WIFI_PASSWORD` to `settings.toml`
-   on the device.
+6. For the network scripts, add your WiFi details to `settings.toml` on the device,
+   either as CircuitPython's standard `CIRCUITPY_WIFI_SSID` and `CIRCUITPY_WIFI_PASSWORD`
+   (CircuitPython then connects at boot, and the scripts reuse that connection) or as
+   `WIFI_SSID` and `WIFI_PASSWORD`.
 
 ## Running the functional validation
 
 Use Thonny (or the REPL) to run `validate_all.py`, or one of the area scripts such as
 `validate_core.py`, `validate_task.py`, `validate_pin.py`, `validate_device.py`,
-`validate_animation.py` or `validate_network.py`.
+`validate_animation.py`, `validate_network.py` or `validate_zero.py`.
+
+Each module is reported as PASS, SKIP (hardware not configured on this board, with the
+reason) or FAIL, and a summary is printed at the end. A failure doesn't stop the run, and
+each script exits with a non-zero code if anything failed.
 
 ## Running the performance validation
 
@@ -41,4 +47,9 @@ reboot. Instead, connect to the device over a serial connection, drop to the REP
 import validate.validate_performance
 ```
 
-The results can be compared with those in `microcontrollers/performance_results`.
+The results can be compared with those in `microcontrollers/performance_results` using
+`microcontrollers/compare_results.py`:
+
+```
+python microcontrollers/compare_results.py microcontrollers/performance_results/pico.txt new-pico.txt
+```

@@ -9,7 +9,7 @@ Every device is a context manager, and `deinit()` releases its pins.
 ## Button
 
 `Button` wraps an `InputPin` with `adafruit_debouncer`, and calls your
-functions on a click, a multi-click or a long press of 2 seconds.
+functions on a click, a multi-click or a long press.
 
 ```python
 from cptkip.device.button import Button
@@ -21,6 +21,23 @@ with Button(InputPin(board.GP27, pullup=True),
             long_click=lambda: log.info("Long press")) as button:
     while True:
         button.update()
+```
+
+| Option             | Meaning                                                              |
+|--------------------|----------------------------------------------------------------------|
+| `click`            | Called on a single short press.                                      |
+| `multi_click`      | Called on two or more short presses in quick succession.             |
+| `long_click`       | Called when the button is held for `long_duration_ms`.               |
+| `long_duration_ms` | How long a press must last to be a long click. Default `2000`.       |
+| `press`, `release` | Called straight away when the button goes down and comes up.         |
+
+After a click or multi-click, `button.click_count` holds the number of
+presses, so a `multi_click` function can tell a double-click from a
+triple-click:
+
+```python
+def multi() -> None:
+    log.info("Clicked", button.click_count, "times")
 ```
 
 A pull-up button reads `False` when pressed, and a pull-down button reads
@@ -43,16 +60,19 @@ with Led(PwmPin(board.LED)) as led:
 ```
 
 Colours given to `fill()`, or by setting `led[0]`, may be a packed integer
-such as `0xFF8800`, an `(r, g, b)` tuple or an `(r, g, b, w)` tuple. An LED
-has one colour, so the brightness is set from the `w` value, or the average
-of `r`, `g` and `b`. Reading `led[0]` returns the brightness as a grey
-`(v, v, v)`.
+such as `0xFF8800`, an `(r, g, b)` tuple or an `(r, g, b, w)` tuple. Only the
+low 24 bits of a packed integer are used. An LED has one colour, so the
+brightness is set from the `w` value, or the average of `r`, `g` and `b`.
+Reading `led[0]` returns the brightness as a grey `(v, v, v)` of whole
+numbers, as a NeoPixel strand would.
 
 ## Pixels
 
 `cptkip.device.pixels.create()` makes a strand of NeoPixels with every
 pixel off and `auto_write` off. With no pins, it returns a stand-in that
-does nothing.
+remembers the colour of each pixel, so tests and desktop runs can check
+what an animation drew. It stores colours as `(r, g, b)` tuples, as given,
+without applying the brightness.
 
 ```python
 import cptkip.device.pixels as pixels
@@ -78,7 +98,8 @@ with Buzzer(BuzzerPin(board.GP3)) as buzzer:
 ```
 
 A tone from `play()` interrupts any beeps, which carry on once the tone has
-finished. `off()` stops everything.
+finished. `off()` stops everything. Setting `volume` changes the volume of
+the current sound, and makes no sound if the buzzer is idle.
 
 ## Melody
 
@@ -99,12 +120,17 @@ while True:
 `<note>[<octave>]:<beats>`:
 
 - The note is `A` to `G`. Add `#` or `S` for sharp, or `b` or `F` for flat.
-  `R` or `P` is a rest.
-- The octave is optional. If left out, the last octave is used, or `4` for
-  the first note.
+  `R` or `P` is a rest. `Cb`, `Fb`, `E#` and `B#` work too, and change
+  octave where they should: `Cb5` is `B4`, and `B#3` is `C4`.
+- The octave is optional, and may have more than one digit. If left out,
+  the last octave is used, or `4` for the first note.
+
+A badly written note, such as one with no `:`, raises a `ValueError`.
 
 A melody loops unless `loop=False`, in which case it pauses at the end.
-Use `pause()`, `resume()` and `reset()` to control it.
+Use `pause()`, `resume()` and `reset()` to control it. `reset()` goes back
+to the first note, which then plays for its full length. Resuming a melody
+in the middle replays the note that was interrupted.
 
 ### MelodySequence
 
@@ -143,12 +169,19 @@ with Queue(PwmAudio(board.GP3)) as queue:
         queue.update()
 ```
 
-`cancel()` stops playback and empties the queue.
+`cancel()` stops playback and empties the queue. With `Queue(audio,
+loop=True)`, or by setting `queue.loop = True`, each file goes back on the
+end of the queue when it starts, so the queue repeats until `cancel()`.
+
+`play()` stops whatever is playing, and closes the file it was playing
+before opening the next one, so files aren't left open.
 
 !!! note
-    `Audio` needs the file `cptkip/mp3.mp3` on the board, to start its MP3
-    decoder. `audiopwmio` is not available on ESP-32 S3 and C3 boards before
-    CircuitPython 11.0.0.
+    `Audio` needs the file `mp3.mp3` from the `cptkip` folder, to start its
+    MP3 decoder. It finds it next to the rest of cptkip, so cptkip works
+    from the root of the board or from `lib`. If the board has no MP3
+    support (`audiomp3`), `Audio` raises a `ValueError`. `audiopwmio` is not
+    available on ESP-32 S3 and C3 boards before CircuitPython 11.0.0.
 
 See the [Devices examples](../examples/devices.md), and the
 [API reference](../reference/device.md).

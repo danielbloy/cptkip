@@ -55,6 +55,32 @@ Instead:
     import validate.validate_performance
     ```
 
+## Comparing results
+
+`microcontrollers/compare_results.py` compares two result files, for
+example the committed results for a board with a new run:
+
+```bash
+python microcontrollers/compare_results.py microcontrollers/performance_results/pico.txt new-pico.txt
+```
+
+For each script it shows the memory after garbage collection and the
+`CYCLES` rate, old and new, with the change. It flags memory growth of more
+than 5% and a drop in cycles of more than 10%. Change these limits with
+`--memory` and `--cycles`. With `--fail`, it exits with code 1 if anything
+is flagged.
+
+When reading a comparison, bear in mind:
+
+- `CYCLES` is rounded down to 0.1 K/s, so a rate of 3 to 5 K/s moves 2% to
+  3% in a single step.
+- Timing varies from run to run, mostly in scripts that print or allocate
+  while they are timed. Trust a change that appears on every board more
+  than one that appears on only one.
+- Since 0.3.6, `CYCLES` is divided by the measured run time rather than the
+  requested one. The run lasts a little longer than requested, so rates are
+  about 1% lower than earlier results for the same code.
+
 ## Results
 
 These are the results for each [supported microcontroller](microcontrollers.md),

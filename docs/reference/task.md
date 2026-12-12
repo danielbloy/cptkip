@@ -16,6 +16,8 @@ Runners and tasks, sync and async. See the [Tasks and runners](../guides/tasks.m
 
 ::: cptkip.task.periodic_task_async
 
+::: cptkip.task.trigger
+
 ::: cptkip.task.triggered_task
 
 ::: cptkip.task.triggered_task_async
