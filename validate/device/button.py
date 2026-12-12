@@ -13,11 +13,19 @@ def execute():
     def long_press_handler() -> None:
         print("Long-press event")
 
+    def press() -> None:
+        print('Press!')
+
+    def release() -> None:
+        print('Release!')
+
     with Button(
             input_pin.InputPin(config.BUTTON_PIN, config.BUTTON_PULLUP),
             click=single_click_handler,
             multi_click=multi_click_handler,
-            long_click=long_press_handler) as button:
+            long_click=long_press_handler,
+            press=press,
+            release=release) as button:
         def task():
             button.update()
 
