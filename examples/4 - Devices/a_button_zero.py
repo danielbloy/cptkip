@@ -33,10 +33,20 @@ with create_led() as led:
         log.info('Long press!')
 
 
+    def press() -> None:
+        log.info('Press!')
+
+
+    def release() -> None:
+        log.info('Release!')
+
+
     with create_button(
             click=single_click_handler,
             multi_click=multi_click_handler,
-            long_click=long_press_handler) as button:
+            long_click=long_press_handler,
+            press=press,
+            release=release) as button:
 
         log.info("Press the button to change the LED.")
         update_for(3, button)

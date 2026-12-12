@@ -26,11 +26,21 @@ with OutputPin(config.LED_PIN, invert=config.LED_INVERT) as led:
         log.info('Long press!')
 
 
+    def press() -> None:
+        log.info('Press!')
+
+
+    def release() -> None:
+        log.info('Release!')
+
+
     with Button(
             InputPin(config.BUTTON_PIN, config.BUTTON_PULLUP),
             click=single_click_handler,
             multi_click=multi_click_handler,
-            long_click=long_press_handler) as button:
+            long_click=long_press_handler,
+            press=press,
+            release=release) as button:
         log.info("Press the button to change the LED.")
         finish = time.monotonic() + 3
 

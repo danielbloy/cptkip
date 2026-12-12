@@ -20,6 +20,8 @@ def create_button_pin(pin=None, pullup=None) -> InputPin:
 def create_button(click: Callable[[], None] | None = None,
                   multi_click: Callable[[], None] | None = None,
                   long_click: Callable[[], None] | None = None,
+                  press: Callable[[], None] | None = None,
+                  release: Callable[[], None] | None = None,
                   pin=None, pullup=None) -> Button:
     """
     Simple utility function to make it easy to create a button.
@@ -30,6 +32,9 @@ def create_button(click: Callable[[], None] | None = None,
     :param click:       Called on a single short press, if specified.
     :param multi_click: Called on two or more short presses in quick succession, if specified.
     :param long_click:  Called when the button is held down for a long press (2 seconds), if specified.
+    :param press:       Called as soon as the button is pressed down, if specified.
+    :param release:     Called as soon as the button is released, if specified.
     """
     input_pin = create_button_pin(pin, pullup)
-    return Button(input_pin, click=click, multi_click=multi_click, long_click=long_click)
+    return Button(input_pin, click=click, multi_click=multi_click, long_click=long_click,
+                  press=press, release=release)
