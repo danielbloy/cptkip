@@ -43,8 +43,8 @@ To work with real pins from your computer, see
 CI runs these on every push, on Python 3.12, 3.13 and 3.14:
 
 ```bash
-# Stop on syntax errors and undefined names
-flake8 cptkip --count --select=E9,F63,F7,F82 --show-source --statistics
+# Stop on syntax errors and undefined names, in all the code that runs
+flake8 cptkip examples validate tests --count --select=E9,F63,F7,F82 --show-source --statistics
 
 # Style and complexity, for information only
 flake8 cptkip --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
@@ -58,6 +58,20 @@ PYTHONPATH=../.. pytest examples/
 # Validation scripts, on a computer
 PYTHONPATH=. python validate/validate_all.py
 ```
+
+CI also builds the wheel, installs it in a clean virtual environment and
+imports cptkip from outside the repository. This catches files missing
+from the package:
+
+```bash
+pip wheel --no-deps -w dist .
+python -m venv /tmp/wheel-venv
+/tmp/wheel-venv/bin/pip install dist/*.whl
+cd /tmp && /tmp/wheel-venv/bin/python -c "import cptkip.task.basic_runner"
+```
+
+The example tests set `CI` for each example, as CI does, so the server
+examples finish quickly and the tests pass locally too.
 
 Put the tests for `cptkip/<module>/<file>.py` in
 `tests/cptkip/<module>/test_<file>.py`. Shared helpers are in

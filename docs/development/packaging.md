@@ -50,7 +50,9 @@ print(cptkip.__version__)
    `changelog.md`.
 2. Run the [validation](../validation/index.md) on each
    [supported microcontroller](../validation/microcontrollers.md), and
-   update its performance results.
+   update its performance results. Compare the new results with the old
+   ones using `microcontrollers/compare_results.py`; see
+   [Comparing results](../validation/performance.md#comparing-results).
 3. Run `package.py`.
 4. Zip the `package` folder as `cptkip-<version>.zip`, and put it in the
    `releases` folder.

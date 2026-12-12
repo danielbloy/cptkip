@@ -73,7 +73,8 @@ any that are still running when `continue_func` returns `False`.
 ### Reliable runner
 
 `reliable_runner.run()` is a basic runner that catches exceptions. When a
-task raises one, the runner logs it with its stack trace, and then:
+task raises one, the runner logs a warning, and the stack trace too if the
+log level is `DEBUG`. Then:
 
 - with `restart_on_exception=True` (the default), keeps calling the task;
 - with `restart_on_exception=False`, drops the task.
@@ -118,6 +119,16 @@ runner.run(blink, poll)
 | `end`           | Called once, when the task finishes.                                |
 | `initial_delay` | Seconds to wait before the first call of `func`.                    |
 
+The period is worked out with whole numbers of nanoseconds, so it stays
+exact on CircuitPython, whose floats are only 30 bits. If `func` runs late,
+for example because another task was slow, any missed calls are skipped
+rather than run in a burst.
+
+`periodic_task_async` sleeps until `func` is next due, waking at least
+`PERIODIC_LOOP_WAIT_RATIO` (8) times a period to check `continue_func`, so
+it leaves the processor free for other tasks. With a frequency of `0` it
+runs as fast as possible.
+
 Periodic tasks use a little more RAM than a plain task, which is the price
 of having no drift. Compare the
 [trivial](../examples/tasks.md#a-two-trivial-tasks) and
@@ -147,8 +158,9 @@ trigger.triggered = True
 At least one of `begin`, `func` and `end` is needed. Once triggered, the
 task ignores the trigger until it has finished.
 
-`Trigger` is a small helper: calling it returns its `triggered` value and
-resets it to `False`, so each trigger fires once. A plain lambda, such as
+`Trigger` is a small helper, defined in `cptkip.task.trigger` and
+available from each triggered task module. Calling it returns its
+`triggered` value and resets it to `False`, so each trigger fires once. A plain lambda, such as
 `lambda: pressed`, fires again each time the task finishes, for as long as
 `pressed` stays `True`.
 
@@ -171,9 +183,13 @@ task = create(Trigger(False), events, callback=set_colour)
 
 Each event is a tuple of one to three values: the time in seconds after the
 trigger, a value to pass, and a function to call. An event with no function
-uses `callback`, which is then required. The events need not be in order.
-The task finishes its run when the last event has fired, calling `end` if
-given.
+uses `callback`, which is then required. An event must have at least one
+value: an empty tuple raises a `ValueError`.
+
+The events need not be in order. They fire in time order, and events with
+the same time fire in the order you gave them. The task sorts them once,
+when it is created, so nothing is allocated while it runs. It finishes its
+run when the last event has fired, calling `end` if given.
 
 ## Memory monitor
 
@@ -186,6 +202,11 @@ from cptkip.task import memory_monitor_task
 monitor = memory_monitor_task.create(sample_frequency=10, report_frequency=1)
 runner.run(monitor, one, two)
 ```
+
+Frequencies can be fractional, to sample or report less than once a
+second. For example, `report_frequency=1/60` reports once a minute. A
+frequency of `0` or less means once a second. The async version sleeps
+until the next sample or report is due.
 
 It costs about 3Kb of RAM, and many processor cycles, so take it out when
 you have finished.

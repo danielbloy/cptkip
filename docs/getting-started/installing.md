@@ -14,10 +14,12 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-`requirements.txt` includes the Adafruit libraries that cptkip builds on
+cptkip depends on the Adafruit libraries it builds on
 (`adafruit-circuitpython-debouncer`, `adafruit-circuitpython-led-animation`
 and `adafruit-circuitpython-neopixel`), plus `psutil` for memory reporting
-and `requests` for networking.
+and `requests` for networking. `pip install -e .` installs these.
+`requirements.txt` pins the versions they are tested with, and adds
+`pytest` for running the tests.
 
 Check that it works by running an example:
 
@@ -36,7 +38,10 @@ Running on linux. Pins are not available.
 To use real pins from your computer, set up Blinka using Adafruit's guide
 [CircuitPython Libraries on any Computer with Raspberry Pi Pico](https://learn.adafruit.com/circuitpython-libraries-on-any-computer-with-raspberry-pi-pico/overview).
 Then set the environment variable `BLINKA_U2IF=1` when you run your
-program. cptkip only looks for Blinka's pins when that variable is set.
+program. cptkip only looks for Blinka's pins when one of Blinka's variables
+is set: `BLINKA_U2IF`, `BLINKA_FT232H`, `BLINKA_FT2232H`, `BLINKA_FT4232H`,
+`BLINKA_MCP2221` or `BLINKA_GREATFET`. On a Raspberry Pi or another
+single-board computer, where Blinka needs no variable, set `CPTKIP_PINS=1`.
 
 !!! warning "Blinka's limits"
     Blinka is much slower than running on the device itself. More than one
@@ -65,7 +70,8 @@ program. cptkip only looks for Blinka's pins when that variable is set.
 | `task` (async: any `*_async` module)              | `asyncio`, `adafruit_ticks`                            |
 | `device.button`, `zero.button`                    | `adafruit_debouncer`, `adafruit_ticks`                 |
 | `device.pixels`, `zero.pixels`                    | `neopixel`                                             |
-| `animation`, `zero.led`, `zero.pixels`            | `adafruit_led_animation`                               |
+| `animation`                                       | `adafruit_led_animation`                               |
+| `zero.led`, `zero.pixels`: `stop_animation()` only | `adafruit_led_animation`                               |
 | `network.requests`                                | `adafruit_requests`, `adafruit_connection_manager`     |
 
 ### Saving space with compiled releases
@@ -79,10 +85,15 @@ See [Packaging and releases](../development/packaging.md).
 ### Networking
 
 The network modules read your Wi-Fi details from the board's
-`settings.toml`:
+`settings.toml`. CircuitPython's standard names are best, because
+CircuitPython then connects to Wi-Fi itself when the board starts, and
+cptkip uses that connection:
 
 ```toml
-WIFI_SSID = "your-network"
-WIFI_PASSWORD = "your-password"
+CIRCUITPY_WIFI_SSID = "your-network"
+CIRCUITPY_WIFI_PASSWORD = "your-password"
 HOSTNAME = "app"   # optional: the server's mDNS name
 ```
+
+`WIFI_SSID` and `WIFI_PASSWORD` work too, and are used first if both pairs
+are set. See [Network](../guides/network.md).

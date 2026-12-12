@@ -18,7 +18,16 @@ after it use yours. The
 [configuration example](../examples/core.md#c-load-config-values) shows
 this.
 
-To read a setting that might not be there, use `hasattr()`:
+The settings that cptkip itself uses, such as `LED_PIN` and
+`PIXELS_COUNT`, always exist, with defaults if your files leave them out.
+See [Configuration](../getting-started/configuration.md#settings-cptkip-uses).
+
+At `INFO` level or above, loading the configuration also prints which
+files it found and which devices are configured. At the default `WARNING`
+level it prints nothing. Call `config.report()` to print the same summary
+at any time.
+
+To read a setting of your own that might not be there, use `hasattr()`:
 
 ```python
 RUNTIME = 4

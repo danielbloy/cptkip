@@ -5,7 +5,9 @@ that work with or without hardware. With no pins available, a pin can be
 given `None` and simply keeps its value in memory. With pins available,
 `None` raises a `ValueError`.
 
-Every pin is a context manager and has `deinit()` to release it.
+Every pin is a context manager and has `deinit()` to release it. It is
+safe to call `deinit()` more than once, so you can release a pin early
+inside a `with` block.
 
 ## OutputPin
 

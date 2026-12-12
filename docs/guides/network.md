@@ -7,8 +7,17 @@ way to make web requests, with the same code on both.
     Networking is expensive. `cptkip.network.requests` uses 30Kb to 40Kb of
     RAM, and `cptkip.network.biplane` about 20Kb.
 
-On a microcontroller, both read `WIFI_SSID` and `WIFI_PASSWORD` from the
-board's `settings.toml`, and raise a `ValueError` if either is missing.
+On a microcontroller, both read your Wi-Fi details from the board's
+`settings.toml`, using `cptkip.network.settings`:
+
+- `WIFI_SSID` and `WIFI_PASSWORD`, or else
+- CircuitPython's standard `CIRCUITPY_WIFI_SSID` and
+  `CIRCUITPY_WIFI_PASSWORD`. With these names, CircuitPython connects to
+  Wi-Fi itself when the board starts.
+
+If the board is already connected, cptkip uses that connection rather than
+connecting again. If neither pair of settings is there, a `ValueError` is
+raised.
 
 ## Making requests
 
@@ -55,7 +64,8 @@ runner.run(server.create_task(), blink, poll)
 handles a little of the network traffic and returns.
 
 - On a computer, the server listens on this computer's IP address, on port
-  `5001`.
+  `5001`. The address and port are looked up when the server starts, not
+  when the module is imported.
 - On a microcontroller, it connects to Wi-Fi, listens on port `80`, and
   advertises itself by mDNS as `HOSTNAME`. That comes from
   `settings.toml`, then from your configuration, then defaults to `app`.

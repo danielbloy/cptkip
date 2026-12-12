@@ -20,9 +20,19 @@ if environment.are_pins_available():
 |-----------------------------------|-------------------------------------------------------------------------|
 | `is_running_on_microcontroller()` | Running on CircuitPython.                                               |
 | `is_running_on_desktop()`         | Running on Windows, Linux or Mac.                                       |
-| `are_pins_available()`            | On a microcontroller, or on a computer with `BLINKA_U2IF=1` and Blinka installed. |
+| `is_running_on_linux()`           | Running on a Linux computer. Always `True` in CI.                       |
+| `is_running_on_mac()`             | Running on a Mac.                                                       |
+| `is_running_on_windows()`         | Running on a Windows computer.                                          |
+| `are_pins_available()`            | On a microcontroller, or on a computer with Blinka set up (see below).  |
 | `is_running_in_ci()`              | A CI environment variable is set, such as `CI` or `GITHUB_ACTIONS`.     |
 | `is_running_under_test()`         | Running in CI, or under `unittest`.                                     |
+
+On a computer, cptkip only looks for Blinka's pins when one of these
+environment variables is set to `1`: `BLINKA_U2IF`, `BLINKA_FT232H`,
+`BLINKA_FT2232H`, `BLINKA_FT4232H`, `BLINKA_MCP2221` or `BLINKA_GREATFET`.
+On a Raspberry Pi or another single-board computer, where Blinka needs no
+variable, set `CPTKIP_PINS=1`. If Blinka can't find a supported board,
+cptkip carries on with no pins rather than failing to import.
 
 In CI, cptkip always behaves as a Linux desktop with no pins, whatever the
 machine has.
@@ -63,7 +73,9 @@ level is less than or equal to the current level. The default level is
 Pass several arguments rather than an f-string: each argument is printed
 in turn, so no temporary string is made.
 
-`stacktrace(e)` logs the stack trace of an exception at `DEBUG` level.
+`stacktrace(e)` logs the stack trace of an exception at `DEBUG` level. At
+any other level it returns at once, without formatting the trace, so it
+costs almost nothing to leave in.
 
 You can also set the level with `LOG_LEVEL` in your
 [configuration file](../getting-started/configuration.md).
@@ -96,8 +108,8 @@ regularly while your program runs, use the
 | Name                           | Value           | Meaning                                                      |
 |--------------------------------|-----------------|--------------------------------------------------------------|
 | `NS_PER_SECOND`                | `1_000_000_000` | Nanoseconds in a second.                                     |
-| `PERIODIC_LOOP_WAIT_RATIO`     | `8`             | For periodic loops, the ratio of the period to the sleep time. |
-| `ASYNC_LOOP_SLEEP_INTERVAL`    | `0.000001`      | How long async loops sleep between passes.                   |
+| `PERIODIC_LOOP_WAIT_RATIO`     | `8`             | The async periodic task sleeps for at most this fraction of its period, so it checks `continue_func` about 8 times a period. |
+| `ASYNC_LOOP_SLEEP_INTERVAL`    | `0.000001`      | How long async loops sleep between passes when they have to poll, such as the triggered tasks. |
 | `SEND_MESSAGE_TIMEOUT`         | `2`             | Network send timeout, in seconds.                            |
 | `NETWORK_PORT_MICROCONTROLLER` | `80`            | The server's port on a microcontroller.                      |
 | `NETWORK_PORT_DESKTOP`         | `5001`          | The server's port on a computer.                             |

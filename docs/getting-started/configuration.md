@@ -20,28 +20,32 @@ Keeping the two apart lets one application run on several boards: the same
 `config.py` everywhere, and a different `device.py` on each.
 
 !!! note
-    When the configuration module loads, it prints which files it found and
-    which devices are configured. This helps when a pin is not doing what
-    you expect.
+    If `LOG_LEVEL` is `INFO` or above, the configuration module prints which
+    files it found and which devices are configured when it loads. This
+    helps when a pin is not doing what you expect. At the default `WARNING`
+    level it prints nothing. Call `config.report()` to print the summary at
+    any time.
 
 ## Settings cptkip uses
 
-| Setting                | Used by                                       | Meaning                                                      |
-|------------------------|-----------------------------------------------|--------------------------------------------------------------|
-| `LOG_LEVEL`            | `cptkip.core.logging`                         | The log level, applied once both files are loaded. Default `WARNING`. |
-| `LED_PIN`              | `cptkip.zero.led`                             | The pin of the LED.                                          |
-| `LED_INVERT`           | `cptkip.zero.led`                             | `True` if the LED lights when the pin is low.                |
-| `BUTTON_PIN`           | `cptkip.zero.button`                          | The pin of the button.                                       |
-| `BUTTON_PULLUP`        | `cptkip.zero.button`                          | `True` for pull-up, `False` for pull-down, `None` for an external resistor. |
-| `BUZZER_PIN`           | `cptkip.zero.buzzer`, `cptkip.zero.audio`     | The pin of the buzzer or PWM audio output.                   |
-| `PIXELS_PIN`           | `cptkip.zero.pixels`                          | The pin of a NeoPixel strand.                                |
-| `PIXELS_COUNT`         | `cptkip.zero.pixels`                          | How many NeoPixels are in the strand.                        |
-| `I2S_BIT_CLOCK`        | `cptkip.zero.audio`                           | The I2S bit clock pin.                                       |
-| `I2S_LEFT_RIGHT_CLOCK` | `cptkip.zero.audio`                           | The I2S left/right (word select) clock pin.                  |
-| `I2S_DATA`             | `cptkip.zero.audio`                           | The I2S data pin.                                            |
-| `HOSTNAME`             | `cptkip.network.biplane`                      | The server's mDNS name, if not set in `settings.toml`.       |
+| Setting                | Default   | Used by                                       | Meaning                                                      |
+|------------------------|-----------|-----------------------------------------------|--------------------------------------------------------------|
+| `LOG_LEVEL`            | `WARNING` | `cptkip.core.logging`                         | The log level, applied once both files are loaded.           |
+| `LED_PIN`              | `None`    | `cptkip.zero.led`                             | The pin of the LED.                                          |
+| `LED_INVERT`           | `False`   | `cptkip.zero.led`                             | `True` if the LED lights when the pin is low.                |
+| `BUTTON_PIN`           | `None`    | `cptkip.zero.button`                          | The pin of the button.                                       |
+| `BUTTON_PULLUP`        | `True`    | `cptkip.zero.button`                          | `True` for pull-up, `False` for pull-down, `None` for an external resistor. |
+| `BUZZER_PIN`           | `None`    | `cptkip.zero.buzzer`, `cptkip.zero.audio`     | The pin of the buzzer or PWM audio output.                   |
+| `PIXELS_PIN`           | `None`    | `cptkip.zero.pixels`                          | The pin of a NeoPixel strand.                                |
+| `PIXELS_COUNT`         | `1`       | `cptkip.zero.pixels`                          | How many NeoPixels are in the strand.                        |
+| `I2S_BIT_CLOCK`        | `None`    | `cptkip.zero.audio`                           | The I2S bit clock pin.                                       |
+| `I2S_LEFT_RIGHT_CLOCK` | `None`    | `cptkip.zero.audio`                           | The I2S left/right (word select) clock pin.                  |
+| `I2S_DATA`             | `None`    | `cptkip.zero.audio`                           | The I2S data pin.                                            |
+| `HOSTNAME`             |           | `cptkip.network.biplane`                      | The server's mDNS name, if not set in `settings.toml`.       |
 
-Add any settings of your own alongside these.
+A pin of `None` means that device isn't connected. Because every setting
+except `HOSTNAME` has a default, a `config.py` that leaves one out still
+works. Add any settings of your own alongside these.
 
 ## An example `config.py`
 
