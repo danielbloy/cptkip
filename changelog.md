@@ -6,8 +6,10 @@ A correctness and memory release that addresses most of the findings in `analysi
 Nearly all changes are fixes and keep the existing API, but please read the behaviour changes
 before upgrading.
 
-Two new files must be copied onto devices along with the rest of the package:
-`cptkip/task/trigger.py` and `cptkip/network/settings.py`.
+Three new files must be copied onto devices along with the rest of the package:
+`cptkip/task/trigger.py`, `cptkip/network/settings.py` and `cptkip/config/_report.py`.
+`cptkip/core/_desktop_environment.py` and `cptkip/device/_desktop_pixels.py` are only used
+on a computer, and are not needed on a device.
 
 ### Behaviour changes
 
@@ -81,6 +83,13 @@ Two new files must be copied onto devices along with the rest of the package:
 * `cptkip.zero.led` and `cptkip.zero.pixels` only import `adafruit_led_animation` when
   `stop_animation()` is called.
 * `Led[i] = colour` parses the colour once instead of twice.
+* Code that only runs on a computer is no longer loaded on a microcontroller. The desktop
+  detection in `cptkip.core.environment` (platform, Blinka pins and CI) has moved to
+  `cptkip.core._desktop_environment`, and the desktop `Pixels` stand-in to
+  `cptkip.device._desktop_pixels`. Both are only imported on a computer.
+* The configuration report has moved to `cptkip.config._report`, which `configuration.report()`
+  imports only while it prints and then unloads, so the report no longer stays in RAM after
+  start-up. `configuration.report()` works as before.
 
 ### New features
 

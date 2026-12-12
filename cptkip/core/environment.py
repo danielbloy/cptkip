@@ -2,91 +2,34 @@
 # that the code is being executed in to allow various parts of the program
 # to selectively run based on what is available to it.
 #
-# THIS FILE SHOULD NOT IMPORT ANY OTHER FILE IN THE TOOLKIT
+# THIS FILE SHOULD NOT IMPORT ANY OTHER FILE IN THE TOOLKIT, apart from the private
+# cptkip.core._desktop_environment, which itself imports nothing from the toolkit.
 #
-import os
 import sys
 
-################################################################################
-# P L A T F O R M
-################################################################################
-# Internal properties to determine which platform we are running on.
-__is_running_on_microcontroller: bool = False
-__is_running_on_linux: bool = False
-__is_running_on_mac: bool = False
-__is_running_on_windows: bool = False
+# This is the recommended way to check for CircuitPython
+# (see https://docs.circuitpython.org/en/latest/docs/library/sys.html#sys.implementation)
+__is_running_on_microcontroller: bool = sys.implementation.name == "circuitpython"
 
-# First, check the target environment. This is the recommended way to check for
-# CircuitPython (see https://docs.circuitpython.org/en/latest/docs/library/sys.html#sys.implementation)
-if sys.implementation.name == "circuitpython":
-    __is_running_on_microcontroller = True
+if __is_running_on_microcontroller:
+    # On a microcontroller everything is known, and pins are always available.
+    __is_running_on_linux: bool = False
+    __is_running_on_mac: bool = False
+    __is_running_on_windows: bool = False
+    __is_running_in_ci: bool = False
+    __is_running_under_test: bool = False
+    __are_pins_available: bool = True
+
 else:
-    # We are not running on CircuitPython so we can assume we are running on
-    # a desktop type environment (Windows, Linux or Mac).
-    __is_running_on_linux = sys.platform in ("linux", "linux2")
-    __is_running_on_mac = sys.platform == "darwin"
-    __is_running_on_windows = sys.platform == "win32"
+    # We are running on a desktop type environment (Windows, Linux or Mac). The
+    # detection (platform, Blinka pins and CI) lives in its own module so that its
+    # code and strings are never loaded into RAM on a microcontroller.
+    from cptkip.core._desktop_environment import detect
 
-################################################################################
-# P I N S
-################################################################################
-# Internal properties to determine if we have access to Pins.
-__are_pins_available: bool = __is_running_on_microcontroller
+    (__is_running_on_linux, __is_running_on_mac, __is_running_on_windows,
+     __is_running_in_ci, __is_running_under_test, __are_pins_available) = detect()
 
-# If we are not running in an environment where we already know we have
-# pins available (typically a Desktop) then lets see what we have access to.
-#
-# NOTE: We cannot simply try and import adafruit_blinka and check for that as
-#       we make use of blinka even when pins are not available. Therefore, we
-#       check for one of the environment variables that Blinka uses to select a
-#       USB/desktop pin backend first. CPTKIP_PINS=1 can be set to opt in on
-#       other Blinka platforms, such as a Raspberry Pi or other single board
-#       computer, where Blinka needs no environment variable.
-__BLINKA_ENVIRONMENT_VARIABLES = (
-    "BLINKA_U2IF", "BLINKA_FT232H", "BLINKA_FT2232H", "BLINKA_FT4232H",
-    "BLINKA_MCP2221", "BLINKA_GREATFET", "CPTKIP_PINS")
-
-if not __are_pins_available and any(os.getenv(name) == "1" for name in __BLINKA_ENVIRONMENT_VARIABLES):
-
-    try:
-        # If this works, we assume this means that we have access to pins through
-        # Blinka on a Desktop. Blinka raises errors other than ImportError (e.g.
-        # NotImplementedError or RuntimeError) when no supported board is found.
-        # noinspection PyPackageRequirements
-        import board
-
-        __are_pins_available = True
-
-    except Exception:
-        __are_pins_available = False
-
-################################################################################
-# C I    S Y S T E M
-################################################################################
-__is_running_in_ci: bool = False
-__is_running_under_test: bool = False
-
-# Only perform these checks if we are not running on a microcontroller.
-if not __is_running_on_microcontroller:
-    __is_running_under_test = 'unittest' in sys.modules.keys()
-
-    # Override for when running under a CI system.
-    __is_running_in_ci = (
-            os.getenv("CI") is not None or
-            os.getenv("TRAVIS") is not None or
-            os.getenv("CIRCLECI") is not None or
-            os.getenv("GITLAB_CI") is not None or
-            os.getenv("GITHUB_ACTIONS") is not None or
-            os.getenv("GITHUB_RUN_ID") is not None)
-
-    if __is_running_in_ci:
-        __is_running_on_linux = True
-
-        # Turn everything else off.
-        __is_running_on_microcontroller = False
-        __is_running_on_mac = False
-        __is_running_on_windows = False
-        __are_pins_available = False
+    del detect
 
 
 def is_running_in_ci() -> bool:

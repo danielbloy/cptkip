@@ -31,24 +31,24 @@ I2S_LEFT_RIGHT_CLOCK = None
 I2S_DATA = None
 
 # Try loading local device settings as overrides.
-__config_loaded = False
+_config_loaded = False
 try:
 
     # noinspection PyPackageRequirements
     from config import *
 
-    __config_loaded = True
+    _config_loaded = True
 
 except ImportError:
     pass
 
-__device_loaded = False
+_device_loaded = False
 try:
 
     # noinspection PyPackageRequirements
     from device import *
 
-    __device_loaded = True
+    _device_loaded = True
 
 except ImportError:
     pass
@@ -58,36 +58,18 @@ def report() -> None:
     """
     Prints which configuration files were loaded and which devices are configured.
     This is called automatically when the configuration is loaded if LOG_LEVEL is
-    INFO or above; otherwise nothing is printed.
+    INFO or above; otherwise nothing is printed. The report itself lives in its own
+    module, which is only loaded while a report is printed, to save RAM.
     """
-    print("Config file loaded." if __config_loaded else "No config file found.")
-    print("Device file loaded." if __device_loaded else "No device file found.")
+    import sys
+    from cptkip.config import _report
 
-    # print() with multiple args avoids building temporary strings.
-    if LED_PIN:
-        print("LED pin", LED_PIN)
-    else:
-        print("LED not configured")
+    _report.report()
 
-    if BUTTON_PIN:
-        print("Button pin", BUTTON_PIN)
-    else:
-        print("Button not configured")
-
-    if BUZZER_PIN:
-        print("Buzzer pin", BUZZER_PIN)
-    else:
-        print("Buzzer not configured")
-
-    if PIXELS_PIN:
-        print("Pixels pin", PIXELS_PIN)
-    else:
-        print("Pixels not configured")
-
-    if I2S_BIT_CLOCK and I2S_LEFT_RIGHT_CLOCK and I2S_DATA:
-        print("I2S audio pins", I2S_BIT_CLOCK, I2S_LEFT_RIGHT_CLOCK, I2S_DATA)
-    else:
-        print("I2S audio not configured")
+    # Unload the report module again so that it does not stay in RAM. Importing a
+    # submodule also stores it on its package, so that reference goes too.
+    del sys.modules[_report.__name__]
+    delattr(sys.modules["cptkip.config"], "_report")
 
 
 # Apply logging level after both config.py and device.py have had a chance to
