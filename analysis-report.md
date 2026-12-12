@@ -272,11 +272,11 @@ Status values: **Open**, **PR open**, **Withdrawn**, **Deferred**, **Question** 
 
 - **D7** – PR open – `fix/pin-deinit-idempotent`
 
-- **D8** – Open – `fix/audio-file-handling`
+- **D8** – PR open – `fix/audio-file-handling`
 
-- **D9** – Open – `fix/audio-file-handling`
+- **D9** – PR open – `fix/audio-file-handling`
 
-- **D10** – Open – `fix/audio-file-handling`
+- **D10** – PR open – `fix/audio-file-handling`
 
 - **D11** – PR open – `fix/biplane` – also fixes new findings N4 (accepted client sockets are blocking on Linux, stalling the server on an idle client) and N5 (race in the test server start-up giving intermittent ConnectionRefusedError)
 
@@ -308,7 +308,7 @@ Status values: **Open**, **PR open**, **Withdrawn**, **Deferred**, **Question** 
 
 - **D25** – PR open – `fix/led-getitem-and-parse`
 
-- **D26** – Open – `fix/audio-file-handling`
+- **D26** – PR open – `fix/audio-file-handling`
 
 - **D27** – PR open – `fix/triggered-events-task` – also fixed new finding N1 (flaky interval test)
 
@@ -386,7 +386,7 @@ Status values: **Open**, **PR open**, **Withdrawn**, **Deferred**, **Question** 
 
 - **F8** – PR open – `feat/network-wifi-settings` – stacked on fix/biplane; import-time connect kept (API decision)
 
-- **F9** – Open – placeholder file in `fix/audio-file-handling`; looping queue in `feat/audio-queue-loop`
+- **F9** – PR open – placeholder kept but now located relative to the package (`fix/audio-file-handling`); looping queue in `feat/audio-queue-loop`; MP3 volume control not added (needs audiomixer – decision)
 
 - **F10** – Open – `fix/packaging`
 
@@ -400,7 +400,7 @@ Status values: **Open**, **PR open**, **Withdrawn**, **Deferred**, **Question** 
 
 - **I3** (docstrings: decode_melody) – PR open – `fix/melody-note-parsing` – new finding N2: TestMelody::test_tempo is intermittently flaky (pre-existing)
 
-- **I4** (docstrings/messages: I2sAudio, Queue) – Open – `fix/audio-file-handling`
+- **I4** (docstrings/messages: I2sAudio, Queue) – PR open – `fix/audio-file-handling`
 
 - **I5** (error text "start, run or stop") – PR open – `refactor/shared-trigger`
 
