@@ -33,6 +33,16 @@ in practice the difference rarely matters.
   a large one.
 - **Avoid f-strings in code that runs often.** An f-string builds a
   temporary string. `print()` with several arguments does not.
+- **Keep desktop-only code in its own module.** On CircuitPython, importing
+  a module loads all of its code and strings, including branches that never
+  run on a microcontroller. cptkip keeps its desktop detection and its
+  desktop `Pixels` stand-in in separate modules, `_desktop_environment` and
+  `_desktop_pixels`, that are only imported on a computer.
+- **Functions stay in RAM; top-level code doesn't.** A module's top-level
+  code is freed once the import finishes, but every function stays for as
+  long as the module is loaded. Code that runs rarely, such as the
+  configuration report, can live in a module that is imported, used and
+  then removed from `sys.modules`.
 
 ## Measuring performance
 

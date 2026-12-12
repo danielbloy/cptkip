@@ -32,7 +32,10 @@ machine has.
 
 !!! note
     `environment` imports nothing else from cptkip, and nothing else should
-    be added to it. Every other module relies on it.
+    be added to it. Every other module relies on it. The one exception is
+    the private `cptkip.core._desktop_environment`, which holds the desktop
+    detection and is only imported on a computer, so that its code is never
+    loaded on a microcontroller.
 
 ## Logging
 
