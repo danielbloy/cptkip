@@ -28,7 +28,4 @@ The following functionality is being considered for implementation in 0.3.x or l
 ## Test gaps
 
 - **Sync/async parity untested**: no test confirms `basic_runner`/
-  `periodic_task` and their `_async` counterparts behave equivalently for the same parameters; no
-  test covers exceptions raised from `periodic_task`'s
-  `func`/`begin`/`end`/
-  `continue_func` callbacks.
+  `periodic_task` and their `_async` counterparts behave equivalently for the same parameters.
