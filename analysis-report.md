@@ -450,6 +450,6 @@ Status values: **Open**, **PR open**, **Withdrawn**, **Deferred**, **Question** 
 
 - **V13** – Open – `validate/performance-compare`
 
-- **V14** – Open – `validate/new-scripts`
+- **V14** – PR open – `validate/new-scripts` – stacked on validate/harness
 
 - **V15** – PR open – `docs/sync-docs`
